@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Day 6 · 社交判断力 × 男性健身挑战</title>
+    <!-- 字体引入 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Noto+Sans+SC:wght@500;700;900&display=swap" rel="stylesheet">
+    <style>
+        /* 核心配色体系（保持原调性） */
+        :root {
+            --primary-green: #2D9D5C;
+            --light-green: #36B86B;
+            --dark-green: #1E7D46;
+            --hover-green: #239153;
+            --bg-dark-1: #090A0F;
+            --bg-dark-2: #1B2735;
+            --bg-content: rgba(10,10,10,0.95);
+            --bg-card: rgba(26,26,26,0.9);
+            --text-primary: #F5F5F5;
+            --text-secondary: #AAAAAA;
+            --text-highlight: #36B86B;
+            --border-green: rgba(45,157,92,0.6);
+            --shadow-green: rgba(45,157,92,0.4);
+            --shadow-dark: rgba(0,0,0,0.4);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Montserrat', 'Noto Sans SC', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        /* 星空背景（保留原动态效果） */
+        .starry-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse at bottom, var(--bg-dark-2) 0%, var(--bg-dark-1) 100%);
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .nebula {
+            position: absolute;
+            width: 800px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(45, 157, 92, 0.1) 0%, rgba(45, 157, 92, 0) 70%);
+            border-radius: 50%;
+            filter: blur(80px);
+            top: 20%;
+            left: 10%;
+            animation: nebulaFloat 60s ease-in-out infinite alternate;
+            z-index: -1;
+        }
+        .nebula:nth-child(2) {
+            width: 600px;
+            height: 500px;
+            top: 40%;
+            right: 10%;
+            background: radial-gradient(circle, rgba(100, 180, 255, 0.08) 0%, rgba(100, 180, 255, 0) 70%);
+            animation-delay: 10s;
+            animation-duration: 70s;
+        }
+
+        .star {
+            position: absolute;
+            background-color: #FFFFFF;
+            border-radius: 50%;
+            animation: twinkle linear infinite, float 25s linear infinite alternate;
+            box-shadow: 0 0 10px rgba(255,255,255,0.5);
+        }
+
+        .shooting-star {
+            position: absolute;
+            width: 100px;
+            height: 2px;
+            background: linear-gradient(90deg, white, transparent);
+            border-radius: 50%;
+            animation: shooting 3s linear infinite;
+            opacity: 0;
+            top: 20%;
+            left: -100px;
+        }
+
+        body {
+            color: var(--text-primary);
+            background-color: transparent;
+            line-height: 1.7;
+        }
+
+        /* 容器布局（保持原结构） */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+            padding: 20px 0;
+        }
+
+        .page-title {
+            font-size: 42px;
+            font-weight: 900;
+            background: linear-gradient(90deg, var(--primary-green), var(--light-green), var(--primary-green));
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            text-shadow: 0 0 25px var(--shadow-green);
+            animation: gradientShift 3s ease infinite, pulse 2s infinite alternate;
+            margin-bottom: 15px;
+        }
+
+        .page-subtitle {
+            font-size: 22px;
+            color: var(--text-secondary);
+            font-weight: 500;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        /* 视频核心容器（适配视频） */
+        .video-wrapper {
+            background: var(--bg-content);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 0 40px var(--shadow-green), 0 10px 30px var(--shadow-dark);
+            border: 3px solid var(--border-green);
+            margin-bottom: 60px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .video-wrapper::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%232d9d5c' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            opacity: 0.3;
+            z-index: 0;
+        }
+
+        .video-container {
+            position: relative;
+            width: 100%;
+            height: 0;
+            padding-bottom: 56.25%; /* 16:9 固定比例 */
+            border-radius: 8px;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .video-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+            border-radius: 8px;
+        }
+
+        /* 任务说明区域（Day6 社交判断力+男性健身任务） */
+        .task-description {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 40px;
+            margin-bottom: 60px;
+            border-left: 5px solid var(--primary-green);
+            box-shadow: 0 0 30px var(--shadow-dark), 0 0 15px var(--shadow-green);
+        }
+
+        .task-description h3 {
+            font-size: 28px;
+            color: var(--light-green);
+            margin-bottom: 20px;
+            font-weight: 800;
+        }
+
+        .task-description .core-goal {
+            font-size: 18px;
+            margin-bottom: 30px;
+            color: var(--text-primary);
+            font-weight: 500;
+            line-height: 1.8;
+        }
+
+        .task-description h4 {
+            font-size: 24px;
+            color: var(--light-green);
+            margin: 40px 0 20px;
+            font-weight: 700;
+        }
+
+        .task-description .challenge-item {
+            margin: 25px 0;
+        }
+
+        /* 任务卡片样式优化 */
+        .task-card {
+            background: rgba(45, 157, 92, 0.08);
+            border-radius: 12px;
+            padding: 25px;
+            margin: 20px 0;
+            border-left: 4px solid var(--light-green);
+        }
+
+        .task-card .task-title {
+            font-size: 20px;
+            color: var(--light-green);
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .task-card ul {
+            margin-left: 20px;
+            margin-bottom: 15px;
+        }
+
+        .task-card li {
+            margin: 10px 0;
+            font-size: 17px;
+        }
+
+        .task-card .example {
+            color: var(--text-secondary);
+            font-style: italic;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(45, 157, 92, 0.2);
+        }
+
+        /* 示例文本样式 */
+        .example-text {
+            color: var(--text-secondary);
+            margin: 10px 0 20px;
+            padding: 15px;
+            border-left: 2px solid var(--border-green);
+            line-height: 1.8;
+            background: rgba(45, 157, 92, 0.05);
+            border-radius: 8px;
+        }
+
+        /* 操作按钮区域（保持原交互） */
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+            margin-top: 40px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 16px 40px;
+            background: linear-gradient(135deg, var(--primary-green) 0%, var(--dark-green) 100%);
+            color: #FFFFFF;
+            font-weight: 800;
+            text-decoration: none;
+            border-radius: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 16px;
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 0 20px var(--shadow-green), 0 4px 10px var(--shadow-dark);
+            border: none;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(to right, transparent, rgba(255,255,255,0.2), transparent);
+            transform: rotate(30deg);
+            animation: shine 3s infinite linear;
+        }
+
+        .btn:hover {
+            background: linear-gradient(135deg, var(--light-green) 0%, var(--hover-green) 100%);
+            transform: translateY(-6px) scale(1.05);
+            box-shadow: 0 0 40px rgba(45, 157, 92, 0.7), 0 8px 20px rgba(0,0,0,0.3);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #1A1A1A 0%, #2D2D2D 100%);
+            color: var(--text-secondary);
+            box-shadow: 0 0 15px rgba(0,0,0,0.4), 0 4px 10px rgba(0,0,0,0.2);
+            border: 1px solid #444;
+        }
+
+        .btn-secondary:hover {
+            background: linear-gradient(135deg, #2D2D2D 0%, #3F3F3F 100%);
+            color: #FFFFFF;
+            box-shadow: 0 0 30px rgba(0,0,0,0.7), 0 8px 20px rgba(0,0,0,0.3);
+            border-color: #555;
+        }
+
+        /* 底部信息 */
+        .footer-note {
+            text-align: center;
+            margin-top: 60px;
+            padding: 20px;
+            background: var(--bg-card);
+            border-radius: 8px;
+            border-left: 4px solid var(--primary-green);
+            color: var(--text-secondary);
+            font-size: 15px;
+        }
+
+        .footer-note strong {
+            color: var(--light-green);
+            font-weight: 700;
+        }
+
+        /* 导航链接样式 */
+        .home-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .home-link:hover {
+            color: var(--light-green);
+            transform: translateX(-5px);
+        }
+
+        .home-link i {
+            margin-right: 8px;
+        }
+
+        /* 动画定义（全部保留） */
+        @keyframes nebulaFloat {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(30px, -30px) scale(1.1); }
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            100% { transform: translate(20px, -20px) rotate(15deg); }
+        }
+
+        @keyframes shooting {
+            0% { 
+                transform: translateX(0) rotate(10deg);
+                opacity: 0;
+            }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { 
+                transform: translateX(2000px) rotate(10deg);
+                opacity: 0;
+            }
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% center; }
+            100% { background-position: 200% center; }
+        }
+
+        @keyframes pulse {
+            from { text-shadow: 0 0 25px rgba(45, 157, 92, 0.6); }
+            to { text-shadow: 0 0 45px rgba(45, 157, 92, 0.9); }
+        }
+
+        @keyframes shine {
+            0% { transform: rotate(30deg) translateX(-100%); }
+            100% { transform: rotate(30deg) translateX(100%); }
+        }
+
+        /* 响应式适配（全尺寸兼容） */
+        @media (max-width: 768px) {
+            .page-title {
+                font-size: 32px;
+                letter-spacing: 2px;
+            }
+
+            .page-subtitle {
+                font-size: 18px;
+                padding: 0 10px;
+            }
+
+            .video-wrapper {
+                padding: 15px;
+                margin-bottom: 40px;
+            }
+
+            .task-description {
+                padding: 25px;
+                margin-bottom: 40px;
+            }
+
+            .task-description h3 {
+                font-size: 24px;
+            }
+
+            .task-description h4 {
+                font-size: 20px;
+            }
+
+            .task-card {
+                padding: 20px;
+            }
+
+            .action-buttons {
+                gap: 20px;
+            }
+
+            .btn {
+                padding: 14px 30px;
+                font-size: 15px;
+                width: 100%;
+                max-width: 300px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px 15px;
+            }
+
+            .page-title {
+                font-size: 26px;
+            }
+
+            .task-description {
+                padding: 20px 15px;
+            }
+
+            .task-card {
+                padding: 15px;
+            }
+
+            .footer-note {
+                font-size: 14px;
+                padding: 15px;
+            }
+        }
+    </style>
+    <!-- 引入图标库 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- 星空背景容器 -->
+    <div class="starry-bg" id="starry-bg">
+        <div class="nebula"></div>
+        <div class="nebula"></div>
+        <div class="shooting-star"></div>
+    </div>
+
+    <!-- 主容器 -->
+    <div class="container">
+        <!-- 返回主页链接 -->
+        <a href="https://johnchen-spc.github.io/14-days-challenge-Movement-people/" class="home-link" onclick="goHome(event)">
+            <i class="fas fa-arrow-left"></i> 返回14天挑战主页
+        </a>
+
+        <!-- 页面头部 -->
+        <div class="header">
+            <h1 class="page-title">Day 6 · 社交判断力 × 男性健身挑战</h1>
+            <p class="page-subtitle">战友行动 × 能量清理 × 力量训练</p>
+        </div>
+
+        <!-- 视频核心区域 -->
+        <div class="video-wrapper">
+            <div class="video-container">
+                <iframe 
+                    src="https://player.xinpianchang.com/?aid=13553374&amp;mid=OpgP7koJVZL76BL5" 
+                    allowfullscreen="" 
+                    allow="fullscreen" 
+                    frameborder="0" 
+                    style="border: medium;"
+                ></iframe>
+            </div>
+        </div>
+
+        <!-- 任务说明区域 - Day6 社交判断力+男性健身任务 -->
+        <div class="task-description">
+            <h3>📋 Day 6 任务说明</h3>
+            
+            <p class="core-goal">🎯 今日主题：🔥 社交判断力 + 男性健身任务</p>
+
+            <!-- Task 1 战友行动 -->
+            <h4>📝 Task 1｜战友行动</h4>
+            <div class="task-card">
+                <div class="task-title">选择一个今天最值得依靠的战友，做一件实际行动：</div>
+                <ul>
+                    <li>短聊 10 分钟</li>
+                    <li>约一起训练/喝咖啡</li>
+                    <li>发一句鼓励或感谢</li>
+                </ul>
+                <div class="example">
+                    打卡示例：<br>
+                    战友行动：对象：XX<br>
+                    我做了：短聊 10 分钟<br>
+                    感受：能量被点燃，沟通顺畅
+                </div>
+            </div>
+
+            <!-- Task 2 消耗清理 -->
+            <h4>📝 Task 2｜消耗清理</h4>
+            <div class="task-card">
+                <div class="task-title">选择一个消耗你能量的人或场景，今天主动减少或停止接触：</div>
+                <ul>
+                    <li>不必解释，只要实际操作</li>
+                </ul>
+                <div class="example">
+                    打卡示例：<br>
+                    消耗清理：对象/场景：XX<br>
+                    采取行动：暂不回信息<br>
+                    感受：精神更轻松，注意力更集中
+                </div>
+            </div>
+
+            <!-- Task 3 健身任务 -->
+            <h4>🏋️ Task 3｜健身任务（Day6 独有）</h4>
+            <div class="task-card">
+                <div class="task-title">A. 深蹲跳 + 马步（4组）</div>
+                <ul>
+                    <li>第1组：深蹲跳 10 次 → 马步 20 秒</li>
+                    <li>第2组：深蹲跳 9 次 → 马步 20 秒</li>
+                    <li>第3组：深蹲跳 8 次 → 马步 20 秒</li>
+                    <li>第4组：深蹲跳 7 次 → 马步 20 秒</li>
+                </ul>
+                
+                <div class="task-title" style="margin-top: 20px;">B. 小碎步 + 弓步蹲（3组）</div>
+                <ul>
+                    <li>小碎步 30 秒</li>
+                    <li>弓步蹲 6 次（左右腿各 6 次算一组）</li>
+                </ul>
+                
+                <div class="task-title" style="margin-top: 20px;">C. 睡前冥想</div>
+                <ul>
+                    <li>4 分钟，专注呼吸或身体感受放松</li>
+                </ul>
+                
+                <div class="example">
+                    打卡示例：<br>
+                    深蹲跳+马步：完成 ✅<br>
+                    小碎步+弓步蹲：完成 ✅<br>
+                    睡前冥想：完成 ✅
+                </div>
+            </div>
+
+            <!-- Task 4 一句话总结 -->
+            <h4>📝 Task 4｜一句话总结</h4>
+            <div class="task-card">
+                <div class="task-title">用一句话总结今天的收获：</div>
+                <div class="example">
+                    示例：“今天我果断选择了战友，清理了消耗，身体和精神都更强大。”
+                </div>
+            </div>
+
+            <!-- 社群打卡提示 -->
+            <div class="community-note" style="margin-top: 40px; padding: 20px; background: rgba(45, 157, 92, 0.1); border-radius: 8px; border: 1px solid var(--border-green);">
+                <strong>完成后请发到社群：</strong><br><br>
+                1. 战友行动完成情况（对象+行动+感受）<br>
+                2. 消耗清理执行情况（对象/场景+行动+感受）<br>
+                3. 健身任务完成情况（深蹲跳+马步/小碎步+弓步蹲/睡前冥想）<br>
+                4. 一句话总结今日收获<br><br>
+                今日核心：用社交判断力选择正向关系，用力量训练塑造强大身体
+            </div>
+        </div>
+
+        <!-- 操作按钮 -->
+        <div class="action-buttons">
+            <a href="#" class="btn" onclick="completeDay6(event)">完成挑战 ✅</a>
+            <a href="#" class="btn btn-secondary" onclick="goHome(event)">返回主页 ←</a>
+        </div>
+
+        <!-- 底部说明 -->
+        <div class="footer-note">
+            <p>📌 提示：认真选择战友并执行行动，果断清理能量消耗源，完成全套健身训练并做好记录</p>
+            <p>💡 <strong>社交判断力决定你的能量质量，身体力量决定你的行动底气——内外兼修，成为更强大的自己</strong></p>
+        </div>
+    </div>
+
+    <script>
+        // 动态生成星空背景
+        function createStarryBackground() {
+            const container = document.getElementById('starry-bg');
+            const starCount = 300;
+
+            // 创建星星
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                star.classList.add('star');
+
+                // 随机位置
+                const x = Math.random() * 100;
+                const y = Math.random() * 100;
+                star.style.left = `${x}%`;
+                star.style.top = `${y}%`;
+
+                // 随机大小
+                const size = Math.random() * 4 + 1;
+                star.style.width = `${size}px`;
+                star.style.height = `${size}px`;
+
+                // 随机透明度
+                const opacity = Math.random() * 0.9 + 0.1;
+                star.style.opacity = opacity;
+
+                // 随机动画时长
+                const duration = Math.random() * 15 + 5;
+                star.style.animationDuration = `${duration}s`;
+                star.style.animationDelay = `${Math.random() * 15}s`;
+
+                container.appendChild(star);
+            }
+
+            // 定时生成流星
+            setInterval(() => {
+                const shootingStar = document.createElement('div');
+                shootingStar.classList.add('shooting-star');
+                shootingStar.style.top = `${Math.random() * 80 + 10}%`;
+                shootingStar.style.left = '-100px';
+                shootingStar.style.animationDuration = `${Math.random() * 2 + 2}s`;
+                
+                container.appendChild(shootingStar);
+                
+                // 3秒后移除流星
+                setTimeout(() => {
+                    shootingStar.remove();
+                }, 3000);
+            }, 8000);
+        }
+
+        // 统一的返回主页函数
+        function goHome(event) {
+            if (event) event.preventDefault();
+            window.location.href = 'https://johnchen-spc.github.io/14-days-challenge-Movement-people/';
+        }
+
+        // 完成挑战按钮逻辑（Day6专属）
+        function completeDay6(event) {
+            event.preventDefault();
+            
+            const btn = event.currentTarget;
+            btn.style.transform = 'translateY(-2px) scale(0.98)';
+            
+            // 存储Day6打卡状态
+            localStorage.setItem('day6Completed', 'true');
+            
+            setTimeout(() => {
+                alert('🎉 Day 6 挑战打卡成功！\n你已完成社交判断力训练和男性健身挑战，变得更加强大！');
+                goHome();
+            }, 300);
+        }
+
+        // 页面加载初始化
+        window.onload = function() {
+            createStarryBackground();
+            
+            // 视频加载优化
+            const videoIframe = document.querySelector('.video-container iframe');
+            videoIframe.src = videoIframe.src;
+
+            // 绑定返回按钮事件
+            document.querySelectorAll('.home-link, .btn-secondary').forEach(el => {
+                el.addEventListener('click', goHome);
+            });
+        };
+    </script>
+</body>
+</html>
